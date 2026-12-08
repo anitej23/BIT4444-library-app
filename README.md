@@ -1,3 +1,5 @@
+**Video demo:** https://drive.google.com/file/d/1fASA1YMqjmhEscRJFybnRTf6aXiaJjtV/view?usp=sharing
+
 # CourtSide League
 
 A Flask app for running a recreational basketball league. Public pages show the current season's standings, schedule, box scores, team rosters, and player totals. League administration is protected by a configured admin login.
