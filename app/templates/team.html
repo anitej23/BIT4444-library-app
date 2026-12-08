@@ -1,0 +1,31 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ team.name }} | {{ season.name }}{% endblock %}
+
+{% block content %}
+    <section class="hero hero-short">
+        <div class="container">
+            <div class="hero-kicker">{{ season.name }} · Season roster</div>
+            <h1>{{ team.name }}</h1>
+            <p>Player season totals include regular-season and playoff box scores.</p>
+        </div>
+    </section>
+    <div class="container page-wrap">
+        <div class="section-heading"><div><h2>Roster &amp; totals</h2><p>PTS · TOV · 3PM · 3PA</p></div></div>
+        <div class="panel table-responsive">
+            <table class="table">
+                <thead><tr><th>Player</th><th>PTS</th><th>TOV</th><th>3PM</th><th>3PA</th></tr></thead>
+                <tbody>
+                    {% for player in players %}
+                        <tr>
+                            <td class="fw-semibold">{% if player.jersey_number %}<span class="text-secondary me-1">#{{ player.jersey_number }}</span>{% endif %}{{ player.name }}</td>
+                            <td>{{ player.points }}</td><td>{{ player.turnovers }}</td><td>{{ player.threes_made }}</td><td>{{ player.threes_attempted }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No players are on this roster yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

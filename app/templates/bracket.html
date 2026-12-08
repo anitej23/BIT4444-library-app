@@ -1,0 +1,84 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Playoffs | {{ season.name }}{% endblock %}
+
+{% block content %}
+    <section class="hero hero-short">
+        <div class="container">
+            <div class="hero-kicker">{{ season.name }} · Single elimination</div>
+            <h1>Playoff bracket</h1>
+            <p>Top seeds receive byes when fewer than eight teams qualify. Every playoff game must have a winner.</p>
+        </div>
+    </section>
+    <div class="container page-wrap">
+        {% if admin and seed_ties and not games %}
+            <div class="section-heading">
+                <div><h2>Resolve tied seeds</h2><p>Assign a unique order within each complete standings tie to generate the bracket.</p></div>
+            </div>
+            <form class="panel panel-body mb-4" method="post" action="{{ url_for('main.resolve_playoff_seeds', season_id=season.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                {% for group in seed_ties %}
+                    <fieldset class="mb-4">
+                        <legend class="h6 fw-bold">Tied at seed position {{ group[0].position }}</legend>
+                        {% for team in group %}
+                            <div class="row align-items-center g-2 mb-2">
+                                <label class="col" for="seed-{{ team.team_id }}">{{ team.name }}</label>
+                                <div class="col-auto">
+                                    <select class="form-select" id="seed-{{ team.team_id }}" name="seed_{{ team.team_id }}" required>
+                                        <option value="">Choose order</option>
+                                        {% for position in range(1, group|length + 1) %}
+                                            <option value="{{ position }}">{{ position }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+                <button class="btn btn-court" type="submit">Save seed order &amp; generate bracket</button>
+            </form>
+        {% endif %}
+
+        {% if admin %}
+            <div class="section-heading">
+                <div><h2>Playoff games</h2><p>Set dates, times, and venues as each round becomes known.</p></div>
+            </div>
+        {% else %}
+            <div class="section-heading"><div><h2>Matchups</h2><p>Follow each round through the championship.</p></div></div>
+        {% endif %}
+        <div class="row g-3">
+            {% for game in games %}
+                <div class="col-md-6 col-xl-4">
+                    <section class="panel h-100">
+                        <div class="panel-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="eyebrow text-success">{{ game.round_label }}</span>
+                                <span class="badge-status {{ game.status }}">{{ game.status|replace('_', ' ') }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                                <span class="fw-bold">{{ game.team1_name or 'TBD' }}</span>
+                                {% if game.status == 'completed' %}<span class="score">{{ game.score1 }}</span>{% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2">
+                                <span class="fw-bold">{{ game.team2_name or 'TBD' }}</span>
+                                {% if game.status == 'completed' %}<span class="score">{{ game.score2 }}</span>{% endif %}
+                            </div>
+                            {% if game.status == 'bye' %}
+                                <p class="small text-secondary mt-2 mb-0">{{ game.winner_name }} advances with a bye.</p>
+                            {% elif game.game_date %}
+                                <p class="small text-secondary mt-2 mb-0">{{ game.game_date }} · {{ game.game_time }} · {{ game.venue }}</p>
+                            {% endif %}
+                            {% if admin and game.status not in ('waiting', 'bye', 'completed') %}
+                                <a class="btn btn-outline-court btn-sm mt-3" href="{{ url_for('main.admin_game', game_id=game.id) }}">Manage game</a>
+                            {% elif not admin and game.status == 'completed' %}
+                                <a class="btn btn-outline-court btn-sm mt-3" href="{{ url_for('main.public_game', game_id=game.id) }}">View box score</a>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+            {% else %}
+                <div class="col-12"><div class="panel empty-state">The bracket will appear when the regular season closes.</div></div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

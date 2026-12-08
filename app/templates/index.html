@@ -1,37 +1,142 @@
 {% extends "layouts/base.html" %}
 
-{% block title %} My Store - Home {% endblock title %} 
-
-<!-- Specific Page CSS goes HERE  -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}Standings | CourtSide League{% endblock %}
 
 {% block content %}
+    {% if not season %}
+        <section class="hero">
             <div class="container">
-                <div class="intro">
-                    <img class="intro-img img-fluid mb-3 mb-lg-0 rounded" src="/static/img/intro.jpg" alt="..." />
-                    <div class="intro-text left-0 text-center bg-faded p-5 rounded">
-                        <h2 class="section-heading mb-4">
-                            <span class="section-heading-upper">Fresh Coffee</span>
-                            <span class="section-heading-lower">Worth Drinking</span>
-                        </h2>
-                        <p class="mb-3">Every cup of our quality artisan coffee starts with locally sourced, hand picked ingredients. Once you try it, our coffee will be a blissful addition to your everyday morning routine - we guarantee it!</p>
-                        <div class="intro-button mx-auto"><a class="btn btn-primary btn-xl" href="#!">Visit Us Today!</a></div>
-                    </div>
+                <div class="hero-kicker">The season starts here</div>
+                <h1>Your league.<br>Every bucket.</h1>
+                <p>Schedules, scores, team rosters, and standings—all in one place.</p>
+            </div>
+        </section>
+        <div class="container page-wrap">
+            <div class="panel empty-state">
+                <h2 class="h4 fw-bold">The next season is getting ready.</h2>
+                <p class="mb-0">Published standings and games will appear here.</p>
+            </div>
+        </div>
+    {% else %}
+        <section class="hero">
+            <div class="container">
+                <div class="hero-kicker">League scoreboard · {{ season.name }}</div>
+                <h1>One league.<br>All the action.</h1>
+                <p>Follow the schedule, check every box score, and see where your team stands.</p>
+                <div class="d-flex gap-2 mt-4 flex-wrap">
+                    <a class="btn btn-court" href="{{ url_for('main.public_schedule') }}">View schedule</a>
+                    {% if season.status in ('regular_closed', 'completed') %}
+                        <a class="btn btn-outline-light rounded-pill fw-bold px-3" href="{{ url_for('main.public_bracket') }}">Playoff bracket</a>
+                    {% endif %}
                 </div>
             </div>
         </section>
-        <section class="page-section cta">
-            <div class="container">
-                <div class="row">
-                    <div class="col-xl-9 mx-auto">
-                        <div class="cta-inner bg-faded text-center rounded">
-                            <h2 class="section-heading mb-4">
-                                <span class="section-heading-upper">Our Promise</span>
-                                <span class="section-heading-lower">To You</span>
-                            </h2>
-                            <p class="mb-0">When you walk into our shop to start your day, we are dedicated to providing you with friendly service, a welcoming atmosphere, and above all else, excellent products made with the highest quality ingredients. If you are not satisfied, please let us know and we will do whatever we can to make things right!</p>
-                        </div>
+
+        <div class="container page-wrap">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="label">Season</div>
+                        <div class="value fs-4">{{ season.name }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="label">Teams</div>
+                        <div class="value">{{ teams|length }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="label">Completed games</div>
+                        <div class="value">{{ completed_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="label">Season status</div>
+                        <div class="value fs-5 text-capitalize">{{ season.status|replace('_', ' ') }}</div>
                     </div>
                 </div>
             </div>
-{% endblock content %}
+
+            <div class="section-heading">
+                <div>
+                    <h2>League standings</h2>
+                    <p>Ranked by wins plus half of ties, then the league tie-breakers.</p>
+                </div>
+                <a class="btn btn-outline-court btn-sm px-3" href="{{ url_for('main.public_schedule') }}">Full schedule</a>
+            </div>
+            {% if standings %}
+                <div class="panel table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>T</th>
+                                <th>PF</th><th>PA</th><th>DIFF</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in standings %}
+                                <tr>
+                                    <td class="rank-number">{{ row.position }}</td>
+                                    <td><a class="team-link" href="{{ url_for('main.public_team', team_id=row.team_id) }}">{{ row.name }}</a></td>
+                                    <td>{{ row.played }}</td><td>{{ row.wins }}</td><td>{{ row.losses }}</td><td>{{ row.ties }}</td>
+                                    <td>{{ row.points_for }}</td><td>{{ row.points_against }}</td><td>{{ "%+d"|format(row.point_diff) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="panel empty-state">Standings will appear after the first completed game.</div>
+            {% endif %}
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-7">
+                    <div class="section-heading">
+                        <div><h2>Games</h2><p>Upcoming matchups and recent finals.</p></div>
+                    </div>
+                    <div class="panel">
+                        {% set visible_games = namespace(count=0) %}
+                        {% for game in featured_games %}
+                            {% set visible_games.count = visible_games.count + 1 %}
+                            <a class="game-row text-decoration-none" href="{{ url_for('main.public_game', game_id=game.id) if game.status == 'completed' else url_for('main.public_schedule') }}">
+                                <div class="game-team">
+                                    <div class="fw-bold">{{ game.team1_name or 'TBD' }}</div>
+                                    <div class="game-meta">{{ game.game_date or 'Date TBD' }} · {{ game.game_time or 'Time TBD' }}</div>
+                                </div>
+                                <div class="game-vs">
+                                    {% if game.status == 'completed' %}
+                                        <span class="score">{{ game.score1 }} – {{ game.score2 }}</span>
+                                    {% else %}
+                                        <span class="badge-status {{ game.status }}">{{ game.status }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="game-team">
+                                    <div class="fw-bold">{{ game.team2_name or 'TBD' }}</div>
+                                    <div class="game-meta">{{ game.venue or 'Venue TBD' }}</div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                        {% if visible_games.count == 0 %}
+                            <div class="empty-state">No games have been scheduled yet.</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="section-heading"><div><h2>Teams</h2><p>Meet this season's lineups.</p></div></div>
+                    <div class="panel">
+                        {% for team in teams %}
+                            <a class="d-flex justify-content-between align-items-center border-bottom p-3 text-decoration-none" href="{{ url_for('main.public_team', team_id=team.id) }}">
+                                <span class="fw-bold">{{ team.name }}</span><span aria-hidden="true">→</span>
+                            </a>
+                        {% else %}
+                            <div class="empty-state">Teams will appear here soon.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

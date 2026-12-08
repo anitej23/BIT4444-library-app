@@ -1,0 +1,207 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ season.name }} | Admin{% endblock %}
+
+{% block content %}
+    <div class="container page-wrap">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <a class="small text-secondary" href="{{ url_for('main.admin_dashboard') }}">← All seasons</a>
+                <div class="eyebrow text-success mt-3">Season management</div>
+                <h1 class="h2 fw-bold mb-1">{{ season.name }}</h1>
+                <p class="text-secondary mb-0">{{ season.start_date }} – {{ season.end_date }} · {{ season.status|replace('_', ' ')|title }}</p>
+            </div>
+            {% if season.status == 'regular_closed' %}
+                <a class="btn btn-court" href="{{ url_for('main.admin_playoffs', season_id=season.id) }}">Manage playoffs</a>
+            {% endif %}
+        </div>
+
+        <div class="panel panel-body mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <div class="fw-bold">Schedule status</div>
+                    <div class="text-secondary small">
+                        {% if season.schedule_published %}Public schedule is published.{% elif season.status == 'schedule_ready' %}Generated calendar is private until you publish it.{% else %}Complete setup to generate the calendar.{% endif %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if season.status == 'setup' %}
+                        <form method="post" action="{{ url_for('main.complete_season_setup', season_id=season.id) }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-court" type="submit">Complete setup &amp; generate schedule</button>
+                        </form>
+                    {% elif season.status == 'schedule_ready' %}
+                        <form method="post" action="{{ url_for('main.publish_schedule', season_id=season.id) }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-court" type="submit">Publish schedule</button>
+                        </form>
+                    {% elif season.status == 'active' %}
+                        <form method="post" action="{{ url_for('main.close_regular_season', season_id=season.id) }}" onsubmit="return confirm('Close and lock the regular season?');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-court" type="submit">Close regular season</button>
+                        </form>
+                    {% elif season.status in ('regular_closed', 'completed') %}
+                        <a class="btn btn-outline-court" href="{{ url_for('main.admin_playoffs', season_id=season.id) }}">Playoff bracket</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if season.status == 'setup' %}
+            <div class="section-heading">
+                <div><h2>Calendar settings</h2><p>Update availability if the complete schedule does not fit the season window.</p></div>
+            </div>
+            <form class="panel panel-body mb-4" method="post" action="{{ url_for('main.update_season_config', season_id=season.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="edit-start-date">Start date</label>
+                        <input class="form-control" id="edit-start-date" name="start_date" type="date" value="{{ season.start_date }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="edit-end-date">End date</label>
+                        <input class="form-control" id="edit-end-date" name="end_date" type="date" value="{{ season.end_date }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="form-label d-block">Playable days</span>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for day, number in weekdays %}
+                                <label class="form-check-label d-flex align-items-center gap-2">
+                                    <input class="form-check-input m-0" type="checkbox" name="playable_days" value="{{ number }}" {% if number in schedule_config.playable_days %}checked{% endif %}>
+                                    {{ day }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="edit-game-times">Game times</label>
+                        <textarea class="form-control" id="edit-game-times" name="game_times" rows="3" required>{{ schedule_config.game_times }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="edit-venues">Venues</label>
+                        <textarea class="form-control" id="edit-venues" name="venues" rows="3" required>{{ schedule_config.venues }}</textarea>
+                    </div>
+                    <div class="col-12 text-end"><button class="btn btn-outline-court" type="submit">Save calendar settings</button></div>
+                </div>
+            </form>
+        {% endif %}
+
+        <div class="section-heading">
+            <div><h2>Teams &amp; season rosters</h2><p>{% if season.roster_locked %}Rosters are locked for this season.{% else %}Rosters lock after the first regular-season game is completed.{% endif %}</p></div>
+        </div>
+        <div class="row g-3">
+            {% for team in teams %}
+                <div class="col-lg-6">
+                    <section class="panel h-100">
+                        <div class="panel-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                {% if season.status not in ('regular_closed', 'completed') %}
+                                    <form class="d-flex gap-2 align-items-center" method="post" action="{{ url_for('main.update_team', team_id=team.id) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                        <label class="visually-hidden" for="team-name-{{ team.id }}">Team name</label>
+                                        <input class="form-control form-control-sm fw-bold" id="team-name-{{ team.id }}" name="name" value="{{ team.name }}" required>
+                                        <button class="btn btn-sm btn-outline-court" type="submit">Save</button>
+                                    </form>
+                                {% else %}
+                                    <h3 class="h5 fw-bold mb-0">{{ team.name }}</h3>
+                                {% endif %}
+                                <span class="badge-status">{{ team.player_count }} players</span>
+                            </div>
+                            <ul class="list-unstyled my-3 mb-0">
+                                {% for player in players_by_team[team.id] %}
+                                    <li class="border-bottom py-2">
+                                        {% if not season.roster_locked and season.status not in ('regular_closed', 'completed') %}
+                                            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                                <form class="d-flex gap-2 flex-grow-1" method="post" action="{{ url_for('main.update_player', player_id=player.id) }}">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                                    <label class="visually-hidden" for="player-name-{{ player.id }}">Player name</label>
+                                                    <input class="form-control form-control-sm" id="player-name-{{ player.id }}" name="name" value="{{ player.name }}" required>
+                                                    <label class="visually-hidden" for="player-number-{{ player.id }}">Jersey number</label>
+                                                    <input class="form-control form-control-sm player-number" id="player-number-{{ player.id }}" name="jersey_number" value="{{ player.jersey_number }}" maxlength="8" aria-label="Jersey number">
+                                                    <button class="btn btn-sm btn-outline-court" type="submit">Save</button>
+                                                </form>
+                                                <form method="post" action="{{ url_for('main.delete_player', player_id=player.id) }}" onsubmit="return confirm('Remove this player from the season roster?');">
+                                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                                                </form>
+                                            </div>
+                                        {% else %}
+                                            <span>{{ player.name }}</span><span class="text-secondary ms-2">{{ player.jersey_number }}</span>
+                                        {% endif %}
+                                    </li>
+                                {% else %}
+                                    <li class="text-secondary small py-3">No players on this roster yet.</li>
+                                {% endfor %}
+                            </ul>
+                            {% if not season.roster_locked and season.status not in ('regular_closed', 'completed') %}
+                                <form class="admin-section" method="post" action="{{ url_for('main.add_player', team_id=team.id) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col">
+                                            <label class="form-label" for="player-{{ team.id }}">Add player</label>
+                                            <input class="form-control" id="player-{{ team.id }}" name="name" required placeholder="Player name">
+                                        </div>
+                                        <div class="col-3">
+                                            <label class="form-label" for="number-{{ team.id }}">Number</label>
+                                            <input class="form-control" id="number-{{ team.id }}" name="jersey_number" maxlength="8" placeholder="#">
+                                        </div>
+                                        <div class="col-auto"><button class="btn btn-outline-court" type="submit">Add</button></div>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        </div>
+                        {% if season.status == 'setup' %}
+                            <div class="border-top p-3 text-end">
+                                <form method="post" action="{{ url_for('main.delete_team', team_id=team.id) }}" onsubmit="return confirm('Remove this team and its season roster?');">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove team</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </section>
+                </div>
+            {% else %}
+                <div class="col-12"><div class="panel empty-state">Add at least two teams to generate a schedule.</div></div>
+            {% endfor %}
+        </div>
+
+        {% if season.status == 'setup' %}
+            <form class="panel panel-body mt-3" method="post" action="{{ url_for('main.add_team', season_id=season.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-2 align-items-end">
+                    <div class="col">
+                        <label class="form-label" for="new-team">Add team</label>
+                        <input class="form-control" id="new-team" name="name" required placeholder="Team name">
+                    </div>
+                    <div class="col-auto"><button class="btn btn-outline-court" type="submit">Add team</button></div>
+                </div>
+            </form>
+        {% endif %}
+
+        <div class="section-heading mt-5">
+            <div><h2>Games</h2><p>Scores are entered after each game; postponed and canceled games stay on record.</p></div>
+        </div>
+        <div class="panel table-responsive">
+            <table class="table">
+                <thead><tr><th>Date / time</th><th>Matchup</th><th>Venue</th><th>Phase</th><th>Status</th><th>Score</th><th></th></tr></thead>
+                <tbody>
+                    {% for game in games %}
+                        {% if game.status not in ('waiting', 'bye') or game.phase == 'playoff' %}
+                            <tr>
+                                <td>{{ game.game_date or 'TBD' }}<br><span class="small text-secondary">{{ game.game_time or '' }}</span></td>
+                                <td class="fw-bold">{{ game.team1_name or 'TBD' }} <span class="text-secondary">vs</span> {{ game.team2_name or 'TBD' }}</td>
+                                <td>{{ game.venue or 'TBD' }}</td>
+                                <td>{{ game.phase|title }}{% if game.round_label %} · {{ game.round_label }}{% endif %}</td>
+                                <td><span class="badge-status {{ game.status }}">{{ game.status|replace('_', ' ') }}</span></td>
+                                <td>{% if game.status == 'completed' %}{{ game.score1 }} – {{ game.score2 }}{% else %}—{% endif %}</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-court px-3" href="{{ url_for('main.admin_game', game_id=game.id) }}">Manage</a></td>
+                            </tr>
+                        {% endif %}
+                    {% else %}
+                        <tr><td colspan="7" class="empty-state">No games generated yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

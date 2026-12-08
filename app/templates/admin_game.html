@@ -1,0 +1,122 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Manage game | {{ game.season_name }}{% endblock %}
+
+{% block content %}
+    <div class="container page-wrap">
+        <div class="mb-4">
+            <a class="small text-secondary" href="{{ url_for('main.admin_season', season_id=game.season_id) }}">← {{ game.season_name }}</a>
+            <div class="eyebrow text-success mt-3">{{ game.phase|title }} game{% if game.round_label %} · {{ game.round_label }}{% endif %}</div>
+            <h1 class="h2 fw-bold">{{ game.team1_name }} <span class="text-secondary">vs</span> {{ game.team2_name }}</h1>
+            <p class="text-secondary">{{ game.game_date or 'Date TBD' }} · {{ game.game_time or 'Time TBD' }} · {{ game.venue or 'Venue TBD' }}</p>
+        </div>
+
+        {% if game.status != 'completed' and game.season_status != 'completed' and (game.phase == 'regular' and game.season_status in ('schedule_ready', 'active') or game.phase == 'playoff' and game.season_status == 'regular_closed') %}
+            <section class="panel panel-body mb-4">
+                <h2 class="h5 fw-bold">Schedule and status</h2>
+                <form method="post" action="{{ url_for('main.update_game_schedule', game_id=game.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label" for="game-date">Date</label>
+                            <input class="form-control" id="game-date" name="game_date" type="date" value="{{ game.game_date or '' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="game-time">Time</label>
+                            <input class="form-control" id="game-time" name="game_time" type="time" value="{{ game.game_time or '' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="venue">Venue</label>
+                            <select class="form-select" id="venue" name="venue" required>
+                                {% for item in venues %}
+                                    <option value="{{ item }}" {% if item == game.venue %}selected{% endif %}>{{ item }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="status">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="scheduled" {% if game.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                                <option value="postponed" {% if game.status == 'postponed' %}selected{% endif %}>Postponed</option>
+                                {% if game.phase == 'regular' %}
+                                    <option value="canceled" {% if game.status == 'canceled' %}selected{% endif %}>Canceled</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="col-12 text-end"><button class="btn btn-outline-court px-4" type="submit">Save schedule</button></div>
+                    </div>
+                </form>
+            </section>
+        {% endif %}
+
+        {% set can_score = game.status in ('scheduled', 'postponed', 'completed') and ((game.phase == 'regular' and game.season_status == 'active') or (game.phase == 'playoff' and game.season_status == 'regular_closed' and game.status != 'completed')) %}
+        {% if can_score %}
+            <section class="panel panel-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Player box score</h2>
+                        <p class="small text-secondary mb-0">Select everyone who played, including players with zero stats. Team score is calculated from player points.</p>
+                    </div>
+                    {% if game.status == 'completed' %}
+                        <span class="score">{{ game.score1 }} – {{ game.score2 }}</span>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ url_for('main.save_game_result', game_id=game.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    {% for player in players %}
+                        {% if loop.first or loop.previtem.team_id != player.team_id %}
+                            {% if not loop.first %}</div>{% endif %}
+                            <div class="admin-section">
+                                <h3 class="h6 fw-bold">{{ player.team_name }}</h3>
+                        {% endif %}
+                        <div class="row g-2 align-items-center border-bottom py-2">
+                            <div class="col-12 col-md-3">
+                                <label class="form-check-label fw-semibold">
+                                    <input class="form-check-input me-2" type="checkbox" name="played_{{ player.id }}" {% if player.points is not none %}checked{% endif %}>
+                                    {{ player.name }}{% if player.jersey_number %} <span class="text-secondary">#{{ player.jersey_number }}</span>{% endif %}
+                                </label>
+                            </div>
+                            <div class="col-3 col-md">
+                                <label class="visually-hidden" for="points-{{ player.id }}">Points</label>
+                                <input class="form-control form-control-sm" id="points-{{ player.id }}" name="points_{{ player.id }}" type="number" min="0" value="{{ player.points if player.points is not none else 0 }}" aria-label="Points for {{ player.name }}">
+                            </div>
+                            <div class="col-3 col-md">
+                                <label class="visually-hidden" for="turnovers-{{ player.id }}">Turnovers</label>
+                                <input class="form-control form-control-sm" id="turnovers-{{ player.id }}" name="turnovers_{{ player.id }}" type="number" min="0" value="{{ player.turnovers if player.turnovers is not none else 0 }}" aria-label="Turnovers for {{ player.name }}">
+                            </div>
+                            <div class="col-3 col-md">
+                                <label class="visually-hidden" for="threes-made-{{ player.id }}">3PM</label>
+                                <input class="form-control form-control-sm" id="threes-made-{{ player.id }}" name="threes_made_{{ player.id }}" type="number" min="0" value="{{ player.threes_made if player.threes_made is not none else 0 }}" aria-label="Three-pointers made by {{ player.name }}">
+                            </div>
+                            <div class="col-3 col-md">
+                                <label class="visually-hidden" for="threes-attempted-{{ player.id }}">3PA</label>
+                                <input class="form-control form-control-sm" id="threes-attempted-{{ player.id }}" name="threes_attempted_{{ player.id }}" type="number" min="0" value="{{ player.threes_attempted if player.threes_attempted is not none else 0 }}" aria-label="Three-point attempts by {{ player.name }}">
+                            </div>
+                        </div>
+                        {% if loop.last %}</div>{% endif %}
+                    {% else %}
+                        <div class="empty-state">Add players to both season rosters before entering this box score.</div>
+                    {% endfor %}
+                    {% if players %}
+                        <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+                            <span class="small text-secondary">PTS · TOV · 3PM · 3PA</span>
+                            <button class="btn btn-court" type="submit">Save box score</button>
+                        </div>
+                    {% endif %}
+                </form>
+            </section>
+        {% elif game.status == 'needs_schedule' %}
+            <div class="panel empty-state">Set a date, time, and venue before entering this playoff box score.</div>
+        {% elif game.status == 'completed' %}
+            <div class="panel panel-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Final score</h2>
+                    <span class="score">{{ game.score1 }} – {{ game.score2 }}</span>
+                </div>
+                <a class="btn btn-outline-court" href="{{ url_for('main.public_game', game_id=game.id) }}">View public box score</a>
+            </div>
+        {% else %}
+            <div class="panel empty-state">This game is not available for score entry.</div>
+        {% endif %}
+    </div>
+{% endblock %}

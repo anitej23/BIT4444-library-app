@@ -1,0 +1,335 @@
+:root {
+    --court-ink: #12201c;
+    --court-green: #163d32;
+    --court-lime: #c5ee6d;
+    --court-paper: #f5f6ef;
+    --court-muted: #65736d;
+    --court-line: #dce2d9;
+}
+
+body {
+    background: var(--court-paper);
+    color: var(--court-ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.league-nav {
+    background: var(--court-ink);
+    min-height: 76px;
+}
+
+.navbar-brand {
+    letter-spacing: .12em;
+    font-size: 1rem;
+}
+
+.navbar-brand span {
+    color: var(--court-lime);
+    font-weight: 400;
+}
+
+.league-nav .nav-link {
+    color: rgba(255, 255, 255, .76);
+    font-size: .9rem;
+    font-weight: 600;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+.league-nav .nav-link:hover,
+.league-nav .nav-link:focus {
+    color: var(--court-lime);
+}
+
+.hero {
+    background: var(--court-green);
+    color: white;
+    padding: 4.5rem 0 3.75rem;
+}
+
+.hero-short {
+    padding: 3rem 0;
+}
+
+.hero-kicker,
+.eyebrow {
+    color: var(--court-lime);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-size: clamp(2.4rem, 5vw, 4.7rem);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: .98;
+    margin: .85rem 0 1rem;
+    max-width: 760px;
+}
+
+.hero p {
+    color: rgba(255, 255, 255, .75);
+    max-width: 620px;
+    margin-bottom: 0;
+}
+
+.page-wrap {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+.section-heading {
+    align-items: end;
+    display: flex;
+    justify-content: space-between;
+    margin: 2rem 0 1rem;
+}
+
+.section-heading h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    margin: 0;
+}
+
+.section-heading p {
+    color: var(--court-muted);
+    font-size: .9rem;
+    margin: .35rem 0 0;
+}
+
+.panel,
+.stat-card {
+    background: white;
+    border: 1px solid var(--court-line);
+    border-radius: 14px;
+    box-shadow: 0 8px 26px rgba(18, 32, 28, .035);
+}
+
+.panel {
+    overflow: hidden;
+}
+
+.panel-body {
+    padding: 1.25rem;
+}
+
+.stat-card {
+    height: 100%;
+    padding: 1.1rem 1.2rem;
+}
+
+.stat-card .label {
+    color: var(--court-muted);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.stat-card .value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    margin-top: .3rem;
+}
+
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: #f7f8f4;
+    border-bottom: 1px solid var(--court-line);
+    color: var(--court-muted);
+    font-size: .69rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    padding: .85rem 1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    border-color: #edf0ea;
+    padding: .9rem 1rem;
+}
+
+.rank-number {
+    color: var(--court-muted);
+    font-weight: 700;
+    width: 50px;
+}
+
+.team-link,
+a {
+    color: var(--court-green);
+    text-decoration: none;
+}
+
+a:hover {
+    color: #38745f;
+    text-decoration: underline;
+}
+
+.team-link {
+    font-weight: 750;
+}
+
+.badge-status {
+    background: #edf3e6;
+    border-radius: 999px;
+    color: #41603c;
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 800;
+    padding: .35rem .65rem;
+    text-transform: capitalize;
+}
+
+.badge-status.completed {
+    background: #e4f2e9;
+    color: #28603d;
+}
+
+.badge-status.canceled {
+    background: #f9e9e6;
+    color: #9e3f32;
+}
+
+.badge-status.postponed {
+    background: #fff3da;
+    color: #805d11;
+}
+
+.score {
+    color: var(--court-ink);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.game-row {
+    align-items: center;
+    border-bottom: 1px solid var(--court-line);
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding: 1rem 1.2rem;
+}
+
+.game-row:last-child {
+    border-bottom: 0;
+}
+
+.game-team:last-child {
+    text-align: right;
+}
+
+.game-meta {
+    color: var(--court-muted);
+    font-size: .8rem;
+}
+
+.game-vs {
+    color: var(--court-muted);
+    font-size: .75rem;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.btn-court {
+    background: var(--court-lime);
+    border: 1px solid var(--court-lime);
+    border-radius: 999px;
+    color: var(--court-ink);
+    font-weight: 800;
+    padding: .65rem 1.15rem;
+}
+
+.btn-court:hover {
+    background: #b7df5e;
+    border-color: #b7df5e;
+    color: var(--court-ink);
+}
+
+.btn-outline-court {
+    border: 1px solid #aac2b5;
+    border-radius: 999px;
+    color: var(--court-green);
+    font-weight: 750;
+}
+
+.btn-outline-court:hover {
+    background: var(--court-green);
+    color: white;
+}
+
+.form-control,
+.form-select {
+    border-color: #cfd8d0;
+    border-radius: 9px;
+    padding: .68rem .8rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #5a9077;
+    box-shadow: 0 0 0 .2rem rgba(22, 61, 50, .12);
+}
+
+.form-label {
+    font-size: .85rem;
+    font-weight: 750;
+}
+
+.player-number {
+    max-width: 90px;
+}
+
+.admin-section {
+    border-top: 1px solid var(--court-line);
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+}
+
+.flash-stack {
+    padding-top: 1rem;
+}
+
+.empty-state {
+    color: var(--court-muted);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+}
+
+.league-footer {
+    background: var(--court-ink);
+    color: rgba(255, 255, 255, .65);
+    font-size: .8rem;
+    padding: 1.5rem 0;
+}
+
+@media (max-width: 576px) {
+    .hero {
+        padding: 3.25rem 0;
+    }
+
+    .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: .6rem;
+    }
+
+    .game-row {
+        gap: .5rem;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        padding-left: .8rem;
+        padding-right: .8rem;
+    }
+}

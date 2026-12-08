@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Admin sign in | CourtSide League{% endblock %}
+
+{% block content %}
+    <div class="container page-wrap">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="eyebrow text-success">League management</div>
+                <h1 class="h2 fw-bold mb-3">Admin sign in</h1>
+                <p class="text-secondary mb-4">Sign in to manage teams, schedules, and game results.</p>
+                <form class="panel panel-body" method="post" action="{{ url_for('main.admin_login_submit', next=request.args.get('next', '')) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" id="username" name="username" autocomplete="username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <button class="btn btn-court w-100" type="submit">Sign in</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

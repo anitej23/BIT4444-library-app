@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}League admin{% endblock %}
+
+{% block content %}
+    <div class="container page-wrap">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+            <div>
+                <div class="eyebrow text-success">League control room</div>
+                <h1 class="h2 fw-bold mb-1">Admin dashboard</h1>
+                <p class="text-secondary mb-0">Manage seasons, teams, players, schedules, and game results.</p>
+            </div>
+        </div>
+
+        <div class="section-heading"><div><h2>Seasons</h2><p>Closed-season history is available here to admins.</p></div></div>
+        <div class="panel table-responsive mb-5">
+            <table class="table">
+                <thead><tr><th>Season</th><th>Dates</th><th>Teams</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    {% for item in seasons %}
+                        <tr>
+                            <td class="fw-bold">{{ item.name }}</td>
+                            <td>{{ item.start_date }} – {{ item.end_date }}</td>
+                            <td>{{ item.team_count }}</td>
+                            <td><span class="badge-status">{{ item.status|replace('_', ' ') }}</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-court px-3" href="{{ url_for('main.admin_season', season_id=item.id) }}">Manage</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No seasons have been created.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-heading"><div><h2>Create a season</h2><p>Set the season window and availability for the generated double round-robin calendar.</p></div></div>
+        <form class="panel panel-body" method="post" action="{{ url_for('main.create_season') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="season-name">Season name</label>
+                    <input class="form-control" id="season-name" name="name" required placeholder="Fall 2026">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="start-date">Start date</label>
+                    <input class="form-control" id="start-date" name="start_date" type="date" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="end-date">End date</label>
+                    <input class="form-control" id="end-date" name="end_date" type="date" required>
+                </div>
+                <div class="col-md-6">
+                    <span class="form-label d-block">Playable days</span>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% for day, number in weekdays %}
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input m-0" type="checkbox" name="playable_days" value="{{ number }}">
+                                {{ day }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="game-times">Game times</label>
+                    <textarea class="form-control" id="game-times" name="game_times" rows="3" required placeholder="18:00&#10;19:30"></textarea>
+                    <div class="form-text">One 24-hour time per line.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="venues">Venues</label>
+                    <textarea class="form-control" id="venues" name="venues" rows="3" required placeholder="Community Gym"></textarea>
+                    <div class="form-text">One venue per line.</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="team-names">Teams <span class="text-secondary fw-normal">(optional, one per line)</span></label>
+                    <textarea class="form-control" id="team-names" name="teams" rows="3" placeholder="Northside&#10;Downtown"></textarea>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                    <button class="btn btn-court" type="submit">Save season setup</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
