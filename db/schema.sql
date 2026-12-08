@@ -87,7 +87,9 @@ CREATE TABLE IF NOT EXISTS game_stats (
     points INT NOT NULL CHECK (points >= 0),
     turnovers INT NOT NULL CHECK (turnovers >= 0),
     threes_made INT NOT NULL CHECK (threes_made >= 0),
-    threes_attempted INT NOT NULL CHECK (threes_attempted >= threes_made),
+    threes_attempted INT NOT NULL,
+    CONSTRAINT chk_game_stats_threes_attempted
+        CHECK (threes_attempted >= threes_made),
     PRIMARY KEY (game_id, player_id),
     KEY idx_game_stats_player (player_id),
     CONSTRAINT fk_game_stats_game
