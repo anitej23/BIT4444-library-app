@@ -47,6 +47,8 @@ When HTTPS is enabled, set `SESSION_COOKIE_SECURE=true` so browsers only send th
 
 Rosters lock after the first completed regular-season game. Regular-season ties count as half a win for standings, and playoff games require a winner.
 
+The scorekeeping scope is intentionally limited to points, turnovers, and three-point makes/attempts; team scores are the sum of participating players' points. Ties remain valid because overtime is uncommon and requiring an overtime workflow would add disproportionate effort. The schedule places one game at a time league-wide so a single scorekeeper can cover games and the calendar stays straightforward.
+
 ## Run tests
 
 ```bash

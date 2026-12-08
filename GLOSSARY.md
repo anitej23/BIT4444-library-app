@@ -24,6 +24,10 @@ The scheduled competition whose completed results determine the standings and pl
 
 The ordered regular-season team records, ranked by wins plus half of ties, then the agreed tie-breakers.
 
+## Tie
+
+A completed regular-season game with equal team scores; each team receives half a win for standings.
+
 ## Box Score
 
 A game's final team score and the recorded statistics for each participating player.
